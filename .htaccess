@@ -1,0 +1,22 @@
+# Pengaman tingkat root proyek CampusCare.
+# Tujuan: web server hanya boleh menyajikan isi folder public/.
+
+# 1) Tolak akses langsung ke file berawalan titik (.env, .gitignore, dan sejenisnya)
+<FilesMatch "^\.">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# 2) Arahkan semua permintaan ke folder public/
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Permintaan yang sudah menuju public/ dibiarkan agar tidak berulang
+    RewriteCond %{REQUEST_URI} !(^|/)public(/|$) [NC]
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
