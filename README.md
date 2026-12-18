@@ -1,69 +1,171 @@
-# CodeIgniter 4 Application Starter
+# UMC CARE
 
-## What is CodeIgniter?
+Aplikasi web untuk **melaporkan dan menindaklanjuti kerusakan fasilitas kampus**. Mahasiswa mengirim laporan (lengkap dengan foto), admin mengelola dan menugaskan laporan, lalu petugas lapangan mengerjakan perbaikan dan mengajukan bukti penyelesaian.
 
-CodeIgniter is a PHP full-stack web framework that is light, fast, flexible and secure.
-More information can be found at the [official site](https://codeigniter.com).
+> Dibuat oleh **Muhammad Athaya Lingga Mahesa** (NIM 240511152).
 
-This repository holds a composer-installable app starter.
-It has been built from the
-[development repository](https://github.com/codeigniter4/CodeIgniter4).
+## Daftar Isi
 
-More information about the plans for version 4 can be found in [CodeIgniter 4](https://forum.codeigniter.com/forumdisplay.php?fid=28) on the forums.
+- [Fitur](#fitur)
+- [Alur Status Laporan](#alur-status-laporan)
+- [Teknologi](#teknologi)
+- [Kebutuhan Sistem](#kebutuhan-sistem)
+- [Instalasi](#instalasi)
+- [Akun Admin Awal](#akun-admin-awal)
+- [Struktur Folder](#struktur-folder)
+- [Catatan Keamanan](#catatan-keamanan)
 
-You can read the [user guide](https://codeigniter.com/user_guide/)
-corresponding to the latest version of the framework.
+## Fitur
 
-## Installation & updates
+Aplikasi memiliki tiga peran dengan hak akses terpisah.
 
-`composer create-project codeigniter4/appstarter` then `composer update` whenever
-there is a new release of the framework.
+### Mahasiswa
+- Registrasi dan login
+- Membuat laporan kerusakan fasilitas beserta foto
+- Melihat daftar dan detail laporan miliknya, serta memantau statusnya
+- Mengelola profil dan mengganti password
 
-When updating, check the release notes to see if there are any changes you might need to apply
-to your `app` folder. The affected files can be copied or merged from
-`vendor/codeigniter4/framework/app`.
+### Petugas
+- Melihat tugas yang diberikan (semua, sedang diproses, menunggu verifikasi)
+- Mengajukan penyelesaian tugas dengan foto bukti dan catatan
+- Melihat riwayat tugas
+- Mengelola profil dan mengganti password
 
-## Setup
+### Admin
+- Dashboard dan statistik laporan
+- Mengelola laporan: melihat detail, foto laporan, foto bukti, dan mengubah status
+- Mengelola kategori kerusakan (tambah, ubah, hapus)
+- Mengelola akun petugas (tambah, ubah, hapus, aktif/nonaktif)
+- Pengaturan aplikasi dan ganti password
 
-Copy `env` to `.env` and tailor for your app, specifically the baseURL
-and any database settings.
+## Alur Status Laporan
 
-## Important Change with index.php
+```
+menunggu → diproses → menunggu_verifikasi → selesai
+    └──────────────────────────────────────→ ditolak
+```
 
-`index.php` is no longer in the root of the project! It has been moved inside the *public* folder,
-for better security and separation of components.
+1. Mahasiswa mengirim laporan (`menunggu`).
+2. Admin menugaskan laporan ke petugas (`diproses`).
+3. Petugas mengajukan penyelesaian beserta bukti (`menunggu_verifikasi`).
+4. Admin memverifikasi hingga laporan `selesai`, atau menandainya `ditolak`.
 
-This means that you should configure your web server to "point" to your project's *public* folder, and
-not to the project root. A better practice would be to configure a virtual host to point there. A poor practice would be to point your web server to the project root and expect to enter *public/...*, as the rest of your logic and the
-framework are exposed.
+Setiap perubahan status dicatat pada riwayat laporan.
 
-**Please** read the user guide for a better explanation of how CI4 works!
+## Teknologi
 
-## Repository Management
+| Bagian | Teknologi |
+| --- | --- |
+| Bahasa | PHP 8.2+ |
+| Framework | CodeIgniter 4 (v4.7) |
+| Database | MySQL / MariaDB |
+| Frontend | HTML, CSS, dan JavaScript |
+| Lingkungan lokal | XAMPP |
+| Versi kode | Git dan GitHub |
 
-We use GitHub issues, in our main repository, to track **BUGS** and to track approved **DEVELOPMENT** work packages.
-We use our [forum](http://forum.codeigniter.com) to provide SUPPORT and to discuss
-FEATURE REQUESTS.
+## Kebutuhan Sistem
 
-This repository is a "distribution" one, built by our release preparation script.
-Problems with it can be raised on our forum, or as issues in the main repository.
+- PHP **8.2 atau lebih baru** dengan ekstensi `intl`, `mbstring`, `json`, dan `mysqlnd`
+- MySQL atau MariaDB
+- [Composer](https://getcomposer.org/)
+- Git
 
-## Server Requirements
+Jika memakai XAMPP, aktifkan ekstensi `intl` di `php.ini` (hapus tanda `;` pada baris `extension=intl`), lalu restart Apache.
 
-PHP version 8.2 or higher is required, with the following extensions installed:
+## Instalasi
 
-- [intl](http://php.net/manual/en/intl.requirements.php)
-- [mbstring](http://php.net/manual/en/mbstring.installation.php)
+1. **Clone repository**
 
-> [!WARNING]
-> - The end of life date for PHP 7.4 was November 28, 2022.
-> - The end of life date for PHP 8.0 was November 26, 2023.
-> - The end of life date for PHP 8.1 was December 31, 2025.
-> - If you are still using below PHP 8.2, you should upgrade immediately.
-> - The end of life date for PHP 8.2 will be December 31, 2026.
+   ```bash
+   git clone <url-repository-anda>
+   cd campuscare
+   ```
 
-Additionally, make sure that the following extensions are enabled in your PHP:
+2. **Pasang dependensi**
 
-- json (enabled by default - don't turn it off)
-- [mysqlnd](http://php.net/manual/en/mysqlnd.install.php) if you plan to use MySQL
-- [libcurl](http://php.net/manual/en/curl.requirements.php) if you plan to use the HTTP\CURLRequest library
+   ```bash
+   composer install
+   ```
+
+3. **Buat database** kosong di MySQL, misalnya `campuscare_baru`.
+
+4. **Buat file `.env`** di root proyek, lalu sesuaikan dengan lingkungan Anda:
+
+   ```ini
+   CI_ENVIRONMENT = development
+
+   app.baseURL = 'http://localhost:8080/'
+
+   database.default.hostname = localhost
+   database.default.database = campuscare_baru
+   database.default.username = root
+   database.default.password =
+   database.default.DBDriver = MySQLi
+   database.default.port = 3306
+
+   # Password akun admin awal (minimal 8 karakter, wajib huruf dan angka).
+   # Jika dikosongkan, password acak dibuat dan ditampilkan sekali di terminal.
+   admin.password = GantiPasswordIni123
+   ```
+
+5. **Jalankan migrasi dan seeder**
+
+   ```bash
+   php spark migrate
+   php spark db:seed DatabaseSeeder
+   ```
+
+   Seeder membuat akun admin, kategori kerusakan, data petugas, dan pengaturan awal.
+
+6. **Jalankan aplikasi**
+
+   ```bash
+   php spark serve
+   ```
+
+   Buka `http://localhost:8080`.
+
+   Jika memakai XAMPP, arahkan virtual host ke folder **`public`**, bukan ke root proyek, agar kode aplikasi tidak terekspos.
+
+## Akun Admin Awal
+
+| Field | Nilai |
+| --- | --- |
+| Email | `admin@kampus.ac.id` |
+| Password | Nilai `admin.password` di `.env`, atau password acak yang tampil **sekali** di terminal saat seeding |
+
+Segera ganti password lewat menu **Pengaturan** setelah login pertama. Akun mahasiswa dibuat lewat halaman registrasi, sedangkan akun petugas ditambahkan oleh admin.
+
+## Struktur Folder
+
+```
+campuscare/
+├── app/
+│   ├── Config/          # Konfigurasi (Routes, Filters, Database, dll.)
+│   ├── Controllers/
+│   │   ├── Admin/       # Dashboard, Laporan, Kategori, Petugas, Statistik, Pengaturan
+│   │   ├── Mahasiswa/   # Dashboard, Laporan, Profil
+│   │   ├── Petugas/     # Dashboard, Tugas, Profil
+│   │   └── Auth.php     # Login, registrasi, logout
+│   ├── Database/
+│   │   ├── Migrations/  # Skema tabel
+│   │   └── Seeds/       # Data awal
+│   ├── Filters/         # AuthFilter (cek peran) dan GuestFilter
+│   ├── Helpers/         # ui_helper
+│   ├── Models/          # Report, Category, Officer, User, Setting, dll.
+│   └── Views/           # Layout (admin, student, officer, auth) dan halaman
+├── public/              # Document root: index.php dan assets (CSS/JS)
+├── tests/               # Pengujian
+└── writable/            # Cache, log, session, dan file unggahan
+```
+
+## Catatan Keamanan
+
+- File `.env` berisi kredensial dan **tidak boleh** di-commit atau dibagikan. Entri `.env` sudah ada di `.gitignore`.
+- Gunakan `CI_ENVIRONMENT = production` saat aplikasi dipasang di server sungguhan.
+- Ganti password admin awal setelah login pertama.
+- `LoadTestSeeder` hanya untuk uji beban. Jangan dijalankan di lingkungan produksi.
+
+## Lisensi
+
+Dibangun di atas CodeIgniter 4 yang dirilis di bawah [lisensi MIT](LICENSE).
